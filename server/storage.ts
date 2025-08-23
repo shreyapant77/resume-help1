@@ -27,6 +27,8 @@ export class MemStorage implements IStorage {
     const resume: Resume = { 
       ...insertResume, 
       id,
+      jobTitle: insertResume.jobTitle || null,
+      jobDescription: insertResume.jobDescription || null,
       prediction: null,
       confidence: null,
       overallRating: null,

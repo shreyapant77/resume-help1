@@ -5,6 +5,12 @@ import { insertResumeSchema, analysisResultSchema } from "@shared/schema";
 import { spawn } from "child_process";
 import path from "path";
 import multer from "multer";
+import { Request } from "express";
+
+// Extend Request type for multer file uploads
+interface MulterRequest extends Request {
+  file?: Express.Multer.File;
+}
 import fs from "fs";
 
 const upload = multer({ 
@@ -12,7 +18,7 @@ const upload = multer({
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit
   },
-  fileFilter: (req, file, cb) => {
+  fileFilter: (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
     const allowedMimes = [
       'application/pdf',
       'application/msword',
@@ -31,7 +37,7 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Upload and analyze resume
-  app.post("/api/analyze", upload.single('resume'), async (req, res) => {
+  app.post("/api/analyze", upload.single('resume'), async (req: MulterRequest, res) => {
     try {
       let resumeContent = "";
       
@@ -133,7 +139,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Upload training dataset
-  app.post("/api/upload-dataset", upload.single('dataset'), async (req, res) => {
+  app.post("/api/upload-dataset", upload.single('dataset'), async (req: MulterRequest, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "Dataset file is required" });
