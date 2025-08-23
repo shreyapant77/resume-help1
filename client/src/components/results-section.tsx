@@ -1,6 +1,11 @@
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Bot, 
   CheckCircle, 
@@ -14,7 +19,9 @@ import {
   Download,
   Plus,
   Edit,
-  Star
+  Star,
+  Loader2,
+  Mail
 } from "lucide-react";
 
 interface ResultsSectionProps {
@@ -46,7 +53,78 @@ const downloadReport = async (resultId: string) => {
 };
 
 export default function ResultsSection({ result, onNewAnalysis }: ResultsSectionProps) {
+  const [showCoverLetter, setShowCoverLetter] = useState(false);
+  const [coverLetter, setCoverLetter] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [hiringManagerName, setHiringManagerName] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const { toast } = useToast();
+
   if (!result) return null;
+
+  const generateCoverLetter = async () => {
+    if (!companyName.trim()) {
+      toast({
+        title: "Company name required",
+        description: "Please enter the company name",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const response = await fetch('/api/generate-cover-letter', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          resumeId: result.id,
+          companyName: companyName.trim(),
+          hiringManagerName: hiringManagerName.trim() || "Hiring Manager"
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to generate cover letter');
+      }
+
+      const data = await response.json();
+      setCoverLetter(data.coverLetter);
+      
+      toast({
+        title: "Cover letter generated",
+        description: "Your personalized cover letter is ready!",
+      });
+
+    } catch (error) {
+      console.error('Cover letter generation error:', error);
+      toast({
+        title: "Generation failed",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const downloadCoverLetter = () => {
+    if (!coverLetter) return;
+    
+    const blob = new Blob([coverLetter], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `cover-letter-${companyName.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -347,6 +425,105 @@ export default function ResultsSection({ result, onNewAnalysis }: ResultsSection
               </div>
             ))}
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Cover Letter Generation */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center">
+              <div className="bg-purple-100 p-2 rounded-lg mr-3">
+                <Mail className="text-purple-600" size={20} />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">Generate Cover Letter</h3>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowCoverLetter(!showCoverLetter)}
+              data-testid="button-toggle-cover-letter"
+            >
+              {showCoverLetter ? 'Hide' : 'Show'}
+            </Button>
+          </div>
+
+          {showCoverLetter && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="companyName" className="text-sm font-medium text-gray-700 mb-2">
+                    Company Name *
+                  </Label>
+                  <Input 
+                    id="companyName"
+                    type="text" 
+                    placeholder="e.g., Google, Microsoft, Startup Inc."
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    data-testid="input-company-name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="hiringManagerName" className="text-sm font-medium text-gray-700 mb-2">
+                    Hiring Manager Name (Optional)
+                  </Label>
+                  <Input 
+                    id="hiringManagerName"
+                    type="text" 
+                    placeholder="e.g., John Smith, Ms. Johnson"
+                    value={hiringManagerName}
+                    onChange={(e) => setHiringManagerName(e.target.value)}
+                    data-testid="input-hiring-manager"
+                  />
+                </div>
+              </div>
+
+              <Button 
+                className="w-full bg-purple-600 text-white py-3 font-medium hover:bg-purple-700"
+                onClick={generateCoverLetter}
+                disabled={isGenerating}
+                data-testid="button-generate-cover-letter"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="mr-2 animate-spin" size={16} />
+                    Generating Cover Letter...
+                  </>
+                ) : (
+                  <>
+                    <Mail className="mr-2" size={16} />
+                    Generate Personalized Cover Letter
+                  </>
+                )}
+              </Button>
+
+              {coverLetter && (
+                <div className="mt-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <Label className="text-sm font-medium text-gray-700">
+                      Generated Cover Letter
+                    </Label>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={downloadCoverLetter}
+                      data-testid="button-download-cover-letter"
+                    >
+                      <Download className="mr-1" size={14} />
+                      Download
+                    </Button>
+                  </div>
+                  <Textarea 
+                    className="h-96 resize-none font-mono text-sm"
+                    value={coverLetter}
+                    readOnly
+                    data-testid="textarea-cover-letter"
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 

@@ -211,6 +211,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate cover letter
+  app.post("/api/generate-cover-letter", async (req, res) => {
+    try {
+      const { resumeId, companyName, hiringManagerName } = req.body;
+      
+      if (!resumeId) {
+        return res.status(400).json({ message: "Resume ID is required" });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume) {
+        return res.status(404).json({ message: "Resume not found" });
+      }
+
+      const [skillsAnalysis, recommendations] = await Promise.all([
+        storage.getSkillsAnalysisByResumeId(resumeId),
+        storage.getRecommendationsByResumeId(resumeId)
+      ]);
+
+      const coverLetter = generateCoverLetter({
+        resume,
+        skillsAnalysis,
+        recommendations,
+        companyName: companyName || "[Company Name]",
+        hiringManagerName: hiringManagerName || "Hiring Manager"
+      });
+
+      res.json({
+        coverLetter,
+        resumeId,
+        createdAt: new Date().toISOString()
+      });
+
+    } catch (error) {
+      console.error("Cover letter generation error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to generate cover letter" 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
@@ -292,4 +333,114 @@ async function trainModelWithDataset(datasetPath: string): Promise<any> {
       }
     });
   });
+}
+
+function generateCoverLetter({ resume, skillsAnalysis, recommendations, companyName, hiringManagerName }: {
+  resume: any;
+  skillsAnalysis: any[];
+  recommendations: any[];
+  companyName: string;
+  hiringManagerName: string;
+}): string {
+  const matchedSkills = skillsAnalysis.filter(skill => skill.matchStatus === 'match');
+  const bonusSkills = skillsAnalysis.filter(skill => skill.matchStatus === 'bonus');
+  const topSkills = matchedSkills.slice(0, 4).map(skill => skill.skillName);
+  
+  // Extract key information from resume content
+  const resumeContent = resume.content.toLowerCase();
+  let experienceYears = 0;
+  
+  // Try to extract experience years
+  const expMatch = resumeContent.match(/(\d+)\+?\s*years?\s*(?:of\s*)?(?:experience|exp)/);
+  if (expMatch) {
+    experienceYears = parseInt(expMatch[1]);
+  }
+
+  // Determine experience level
+  const experienceLevel = experienceYears >= 5 ? 'senior' : experienceYears >= 2 ? 'experienced' : 'entry-level';
+  
+  // Build personalized cover letter
+  const coverLetter = `Dear ${hiringManagerName},
+
+I am writing to express my strong interest in the ${resume.jobTitle || '[Position]'} role at ${companyName}. After reviewing the job requirements, I am excited about the opportunity to contribute to your team with my relevant skills and experience.
+
+${generateExperienceSection(experienceLevel, experienceYears, resume.jobTitle)}
+
+${generateSkillsSection(topSkills, matchedSkills.length, skillsAnalysis.length)}
+
+${generateStrengthsSection(resume, recommendations)}
+
+${generateClosingSection(companyName)}
+
+Thank you for considering my application. I look forward to the opportunity to discuss how my background and enthusiasm can contribute to ${companyName}'s continued success.
+
+Sincerely,
+[Your Name]
+
+---
+📊 Cover Letter Insights:
+• Skills Alignment: ${matchedSkills.length}/${skillsAnalysis.length} required skills matched
+• Key Strengths: ${topSkills.join(', ')}
+• Experience Level: ${experienceLevel.charAt(0).toUpperCase() + experienceLevel.slice(1)}
+${bonusSkills.length > 0 ? `• Bonus Skills: ${bonusSkills.slice(0, 3).map(s => s.skillName).join(', ')}` : ''}`;
+
+  return coverLetter;
+}
+
+function generateExperienceSection(experienceLevel: string, years: number, jobTitle?: string): string {
+  const templates = {
+    'entry-level': `As an emerging professional eager to begin my career in ${jobTitle ? jobTitle.toLowerCase() : 'this field'}, I bring fresh perspectives, strong foundational knowledge, and a passion for learning and growth.`,
+    'experienced': `With ${years} years of professional experience, I have developed a solid foundation in the skills and technologies required for this role.`,
+    'senior': `As a senior professional with ${years}+ years of experience, I have consistently delivered results and led initiatives that align perfectly with your requirements.`
+  };
+  
+  return templates[experienceLevel as keyof typeof templates] || templates['experienced'];
+}
+
+function generateSkillsSection(topSkills: string[], matchedCount: number, totalCount: number): string {
+  const matchPercentage = Math.round((matchedCount / totalCount) * 100);
+  
+  if (topSkills.length === 0) {
+    return "I am eager to apply my technical abilities and learn new technologies to meet the challenges of this role.";
+  }
+  
+  return `My technical expertise includes ${topSkills.slice(0, 3).join(', ')}${topSkills.length > 3 ? ', and more' : ''}. With ${matchPercentage}% alignment with your stated requirements, I am confident in my ability to make an immediate impact while continuing to expand my skillset.`;
+}
+
+function generateStrengthsSection(resume: any, recommendations: any[]): string {
+  const highPriorityRecs = recommendations.filter(r => r.priority === 'high');
+  const resumeContent = resume.content.toLowerCase();
+  
+  let strengths = [];
+  
+  // Check for leadership keywords
+  if (resumeContent.includes('lead') || resumeContent.includes('manage') || resumeContent.includes('team')) {
+    strengths.push('leadership and team collaboration');
+  }
+  
+  // Check for project keywords
+  if (resumeContent.includes('project') || resumeContent.includes('develop')) {
+    strengths.push('project development and execution');
+  }
+  
+  // Check for problem-solving keywords
+  if (resumeContent.includes('solve') || resumeContent.includes('improve') || resumeContent.includes('optimize')) {
+    strengths.push('problem-solving and process improvement');
+  }
+  
+  if (strengths.length === 0) {
+    strengths.push('delivering quality results and continuous learning');
+  }
+  
+  const strengthsText = strengths.slice(0, 2).join(' and ');
+  
+  if (highPriorityRecs.length > 0) {
+    return `What sets me apart is my focus on ${strengthsText}. I am particularly excited about opportunities to grow in areas like ${highPriorityRecs[0].title.toLowerCase()}, which aligns with your team's needs.`;
+  }
+  
+  return `What sets me apart is my commitment to ${strengthsText}, combined with my enthusiasm for tackling new challenges and contributing to team success.`;
+}
+
+function generateClosingSection(companyName: string): string {
+  return `I am particularly drawn to ${companyName} because of your commitment to innovation and excellence. I would welcome the opportunity to bring my skills and passion to your team and contribute to your continued growth.`;
 }

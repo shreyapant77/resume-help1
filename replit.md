@@ -1,8 +1,8 @@
 # Overview
 
-This is a full-stack resume analysis application called ResumeAI that uses machine learning to evaluate resumes against job descriptions. The application provides AI-powered predictions, skills analysis, and improvement recommendations for job seekers and recruiters.
+This is a full-stack resume analysis application called ResumeAI that uses machine learning to evaluate resumes against job descriptions. The application provides AI-powered predictions, skills analysis, improvement recommendations, and personalized cover letter generation for job seekers and recruiters.
 
-The system allows users to upload resumes (PDF, DOC, DOCX, TXT), input job descriptions, and receive detailed analysis including hiring predictions, skills matching, and personalized recommendations for resume improvement.
+The system allows users to upload resumes (PDF, DOC, DOCX, TXT), input job descriptions, and receive detailed analysis including hiring predictions, skills matching, personalized recommendations for resume improvement, and AI-generated cover letters tailored to specific companies and positions.
 
 # User Preferences
 
@@ -35,6 +35,8 @@ Preferred communication style: Simple, everyday language.
 **Machine Learning**: Python scripts integrated via child processes for resume analysis, using scikit-learn for classification and feature extraction.
 
 **API Design**: RESTful endpoints with structured error handling and request/response logging middleware.
+
+**Cover Letter Generation**: Local rule-based intelligent cover letter generator that creates personalized letters using resume analysis data, skills matching results, and job requirements. Includes company-specific customization and professional formatting.
 
 ## Data Storage Solutions
 
