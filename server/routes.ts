@@ -110,6 +110,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Download report as JSON
+  app.get("/api/resume/:id/download", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const resume = await storage.getResume(id);
+      
+      if (!resume) {
+        return res.status(404).json({ message: "Resume not found" });
+      }
+
+      const [skillsAnalysis, recommendations] = await Promise.all([
+        storage.getSkillsAnalysisByResumeId(id),
+        storage.getRecommendationsByResumeId(id)
+      ]);
+
+      const reportData = {
+        id: resume.id,
+        jobTitle: resume.jobTitle,
+        jobDescription: resume.jobDescription,
+        prediction: resume.prediction,
+        confidence: resume.confidence,
+        overallRating: resume.overallRating,
+        skillsAnalysis,
+        recommendations,
+        createdAt: resume.createdAt,
+        summary: {
+          totalSkills: skillsAnalysis.length,
+          matchedSkills: skillsAnalysis.filter(s => s.matchStatus === 'match').length,
+          missingSkills: skillsAnalysis.filter(s => s.matchStatus === 'missing').length,
+          highPriorityRecommendations: recommendations.filter(r => r.priority === 'high').length
+        }
+      };
+
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="resume-analysis-${id}.json"`);
+      res.json(reportData);
+
+    } catch (error) {
+      console.error("Download error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to download report" 
+      });
+    }
+  });
+
   // Get analysis results by resume ID
   app.get("/api/resume/:id", async (req, res) => {
     try {

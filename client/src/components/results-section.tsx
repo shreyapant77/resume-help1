@@ -22,6 +22,29 @@ interface ResultsSectionProps {
   onNewAnalysis: () => void;
 }
 
+const downloadReport = async (resultId: string) => {
+  try {
+    const response = await fetch(`/api/resume/${resultId}/download`);
+    if (!response.ok) {
+      throw new Error('Failed to download report');
+    }
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `resume-analysis-${resultId}.json`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  } catch (error) {
+    console.error('Download failed:', error);
+    alert('Failed to download report. Please try again.');
+  }
+};
+
 export default function ResultsSection({ result, onNewAnalysis }: ResultsSectionProps) {
   if (!result) return null;
 
@@ -331,6 +354,7 @@ export default function ResultsSection({ result, onNewAnalysis }: ResultsSection
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
         <Button 
           className="bg-primary text-white px-8 py-3 font-medium hover:bg-blue-700"
+          onClick={() => downloadReport(result.id)}
           data-testid="button-download"
         >
           <Download className="mr-2" size={16} />
