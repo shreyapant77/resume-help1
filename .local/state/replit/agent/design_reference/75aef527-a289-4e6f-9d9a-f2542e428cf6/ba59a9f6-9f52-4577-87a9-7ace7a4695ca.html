@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeAI - Smart Resume Screening & Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#388E3C',
+                        accent: '#F57C00',
+                        surface: '#FFFFFF'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- @COMPONENT: Header [Navigation and branding] -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-primary text-white p-2 rounded-lg">
+                        <i class="fas fa-brain text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">ResumeAI</h1>
+                        <p class="text-xs text-gray-500">Smart Resume Analysis</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-gray-600 hover:text-primary transition-colors">Dashboard</a>
+                    <a href="#" class="text-gray-600 hover:text-primary transition-colors">Analytics</a>
+                    <a href="#" class="text-gray-600 hover:text-primary transition-colors">Help</a>
+                    <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-user mr-2"></i>Profile
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: UploadSection [Main resume upload and job description input] -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Resume Upload Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center mb-4">
+                    <div class="bg-primary/10 p-2 rounded-lg mr-3">
+                        <i class="fas fa-file-upload text-primary"></i>
+                    </div>
+                    <h2 class="text-lg font-semibold text-gray-900">Upload Resume</h2>
+                </div>
+                
+                <!-- File Upload Area -->
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors cursor-pointer" data-implementation="Implement drag-and-drop file upload">
+                    <div class="space-y-3">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400"></i>
+                        <div>
+                            <p class="text-gray-600 font-medium">Drop your resume here or click to browse</p>
+                            <p class="text-sm text-gray-500">Supports PDF, DOC, DOCX (Max 10MB)</p>
+                        </div>
+                        <button class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors" data-event="click:handleFileSelect">
+                            Choose File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Or Text Input -->
+                <div class="mt-6">
+                    <div class="flex items-center my-4">
+                        <hr class="flex-1 border-gray-300">
+                        <span class="px-3 text-gray-500 text-sm">or paste resume text</span>
+                        <hr class="flex-1 border-gray-300">
+                    </div>
+                    <textarea 
+                        class="w-full h-32 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary resize-none"
+                        placeholder="Paste your resume content here..."
+                        data-bind="resumeText"
+                        data-mock="true">
+                    </textarea>
+                </div>
+            </div>
+
+            <!-- Job Description Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center mb-4">
+                    <div class="bg-secondary/10 p-2 rounded-lg mr-3">
+                        <i class="fas fa-briefcase text-secondary"></i>
+                    </div>
+                    <h2 class="text-lg font-semibold text-gray-900">Job Description</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Job Title</label>
+                        <input 
+                            type="text" 
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                            placeholder="e.g., Senior Software Engineer"
+                            data-bind="jobTitle"
+                            data-mock="true"
+                        >
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Job Requirements</label>
+                        <textarea 
+                            class="w-full h-32 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary resize-none"
+                            placeholder="Paste the job description, required skills, and qualifications..."
+                            data-bind="jobDescription"
+                            data-mock="true">
+                        </textarea>
+                    </div>
+                </div>
+
+                <button class="w-full mt-6 bg-primary text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center" data-event="click:analyzeResume">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Analyze Resume
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: UploadSection -->
+
+        <!-- @COMPONENT: ResultsSection [Analysis results, prediction, and recommendations] -->
+        <!-- @STATE: showResults:boolean = true (for demo purposes) -->
+        <div class="space-y-6" data-implementation="Show only after analysis completion">
+            <!-- Prediction Result Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <div class="bg-secondary/10 p-2 rounded-lg mr-3">
+                            <i class="fas fa-robot text-secondary"></i>
+                        </div>
+                        <h2 class="text-lg font-semibold text-gray-900">AI Prediction Results</h2>
+                    </div>
+                    <span class="text-sm text-gray-500">Analysis completed in 2.3s</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Prediction Status -->
+                    <div class="text-center">
+                        <div class="bg-secondary/10 p-4 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-check-circle text-secondary text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-1" data-bind="predictionResult">LIKELY TO BE SELECTED</h3>
+                        <p class="text-sm text-gray-500">Based on ML analysis</p>
+                    </div>
+
+                    <!-- Confidence Score -->
+                    <div class="text-center">
+                        <div class="relative w-20 h-20 mx-auto mb-3">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="40" cy="40" r="36" stroke="#E5E7EB" stroke-width="8" fill="none"/>
+                                <circle cx="40" cy="40" r="36" stroke="#388E3C" stroke-width="8" fill="none" 
+                                        stroke-dasharray="226" stroke-dashoffset="67" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-xl font-bold text-gray-900" data-bind="confidenceScore">76%</span>
+                            </div>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-1">Confidence</h3>
+                        <p class="text-sm text-gray-500">Model certainty</p>
+                    </div>
+
+                    <!-- Overall Rating -->
+                    <div class="text-center">
+                        <div class="bg-accent/10 p-4 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-3">
+                            <span class="text-2xl font-bold text-accent" data-bind="overallRating">7.4</span>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-1">Resume Score</h3>
+                        <p class="text-sm text-gray-500">Out of 10</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Analysis Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Skills Match Analysis -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                            <i class="fas fa-cogs text-blue-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Skills Analysis</h3>
+                    </div>
+
+                    <!-- @MAP: skillsAnalysis.map(skill => ( -->
+                    <div class="space-y-4" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-medium text-gray-900">JavaScript</span>
+                                <span class="ml-2 text-green-600 text-sm">✓ Match</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-24 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-secondary h-2 rounded-full" style="width: 90%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600">90%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-medium text-gray-900">React</span>
+                                <span class="ml-2 text-green-600 text-sm">✓ Match</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-24 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-secondary h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600">85%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-medium text-gray-900">AWS</span>
+                                <span class="ml-2 text-amber-600 text-sm">⚠ Partial</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-24 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-accent h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600">60%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-medium text-gray-900">Docker</span>
+                                <span class="ml-2 text-red-600 text-sm">✗ Missing</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-24 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Experience & Education -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-purple-100 p-2 rounded-lg mr-3">
+                            <i class="fas fa-graduation-cap text-purple-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Experience & Education</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Experience Level</p>
+                                <p class="text-sm text-gray-600" data-bind="experienceLevel">5 years (Senior Level)</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle text-secondary mr-1"></i>
+                                <span class="text-sm text-secondary font-medium">Match</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Education</p>
+                                <p class="text-sm text-gray-600" data-bind="education">Bachelor's in Computer Science</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle text-secondary mr-1"></i>
+                                <span class="text-sm text-secondary font-medium">Match</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Certifications</p>
+                                <p class="text-sm text-gray-600" data-bind="certifications">AWS Solutions Architect</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-accent mr-1"></i>
+                                <span class="text-sm text-accent font-medium">Bonus</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Improvement Tips -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center mb-4">
+                    <div class="bg-indigo-100 p-2 rounded-lg mr-3">
+                        <i class="fas fa-lightbulb text-indigo-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900">Improvement Recommendations</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- @MAP: recommendations.map(tip => ( -->
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-100" data-mock="true">
+                        <div class="flex items-start">
+                            <div class="bg-blue-100 p-1 rounded mr-3 mt-1">
+                                <i class="fas fa-plus text-blue-600 text-xs"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-1">Add Docker Skills</h4>
+                                <p class="text-sm text-gray-600">This skill is mentioned in the job requirements but missing from your resume.</p>
+                                <span class="inline-block mt-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">High Priority</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg border border-green-100" data-mock="true">
+                        <div class="flex items-start">
+                            <div class="bg-green-100 p-1 rounded mr-3 mt-1">
+                                <i class="fas fa-edit text-green-600 text-xs"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-1">Quantify Achievements</h4>
+                                <p class="text-sm text-gray-600">Add specific metrics and numbers to showcase your impact and results.</p>
+                                <span class="inline-block mt-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Medium Priority</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-lg border border-amber-100" data-mock="true">
+                        <div class="flex items-start">
+                            <div class="bg-amber-100 p-1 rounded mr-3 mt-1">
+                                <i class="fas fa-star text-amber-600 text-xs"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-1">Highlight Leadership</h4>
+                                <p class="text-sm text-gray-600">Emphasize any team lead or project management experience you have.</p>
+                                <span class="inline-block mt-2 text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded">Low Priority</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-primary text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center" data-event="click:generateReport">
+                    <i class="fas fa-file-pdf mr-2"></i>
+                    Download Report
+                </button>
+                <button class="bg-white text-gray-700 px-8 py-3 rounded-lg font-medium border border-gray-300 hover:bg-gray-50 transition-colors flex items-center justify-center" data-event="click:analyzeAnother">
+                    <i class="fas fa-redo mr-2"></i>
+                    Analyze Another Resume
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ResultsSection -->
+
+        <!-- @COMPONENT: DatasetInfo [Information about the training dataset] -->
+        <div class="mt-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6 border border-gray-200">
+            <div class="flex items-center mb-4">
+                <div class="bg-gray-200 p-2 rounded-lg mr-3">
+                    <i class="fas fa-database text-gray-600"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900">About Our AI Model</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-primary mb-1" data-bind="datasetSize">1,000+</div>
+                    <p class="text-sm text-gray-600">Resume samples trained</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-secondary mb-1" data-bind="modelAccuracy">87.3%</div>
+                    <p class="text-sm text-gray-600">Prediction accuracy</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-accent mb-1" data-bind="featuresAnalyzed">25+</div>
+                    <p class="text-sm text-gray-600">Features analyzed</p>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mt-4 text-center">
+                Our model analyzes skills, experience, education, certifications, and more to provide accurate predictions and actionable insights.
+            </p>
+        </div>
+        <!-- @END_COMPONENT: DatasetInfo -->
+    </main>
+
+    <!-- @COMPONENT: Footer [Site footer with links and info] -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="bg-primary text-white p-2 rounded-lg">
+                            <i class="fas fa-brain text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">ResumeAI</h3>
+                            <p class="text-sm text-gray-500">Smart Resume Analysis</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">
+                        Powered by machine learning, our platform helps job seekers optimize their resumes 
+                        and provides recruiters with intelligent screening insights.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-4">Features</h4>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><a href="#" class="hover:text-primary transition-colors">Resume Analysis</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">AI Predictions</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Skills Matching</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Improvement Tips</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><a href="#" class="hover:text-primary transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2024 ResumeAI. All rights reserved. Built with React and scikit-learn.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement file upload functionality
+        // TODO: Integrate with ML model API for predictions
+        // TODO: Add form validation and error handling
+        // TODO: Implement real-time analysis progress
+        
+        (function() {
+            // Demo functionality for interactive elements
+            const analyzeButton = document.querySelector('[data-event="click:analyzeResume"]');
+            const resultsSection = document.querySelector('.space-y-6[data-implementation*="Show only after"]');
+            
+            if (analyzeButton && resultsSection) {
+                // Initially hide results
+                resultsSection.style.display = 'none';
+                
+                analyzeButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Show loading state
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner animate-spin mr-2"></i>Analyzing...';
+                    this.disabled = true;
+                    
+                    // Simulate analysis delay
+                    setTimeout(() => {
+                        resultsSection.style.display = 'block';
+                        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                    }, 2000);
+                });
+            }
+
+            // File upload demo
+            const fileUploadArea = document.querySelector('.border-dashed');
+            if (fileUploadArea) {
+                fileUploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('border-primary', 'bg-primary/5');
+                });
+                
+                fileUploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('border-primary', 'bg-primary/5');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
