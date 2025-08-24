@@ -34,6 +34,20 @@ const upload = multer({
   }
 });
 
+const datasetUpload = multer({ 
+  dest: "uploads/datasets/",
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50MB limit for datasets
+  },
+  fileFilter: (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+    if (file.mimetype === 'text/csv' || file.originalname?.endsWith('.csv')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only CSV files are allowed for dataset uploads.'));
+    }
+  }
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Upload and analyze resume
@@ -184,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Upload training dataset
-  app.post("/api/upload-dataset", upload.single('dataset'), async (req: MulterRequest, res) => {
+  app.post("/api/upload-dataset", datasetUpload.single('dataset'), async (req: MulterRequest, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "Dataset file is required" });
