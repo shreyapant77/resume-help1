@@ -2,6 +2,7 @@ import { useState } from "react";
 import Header from "@/components/header";
 import UploadSection from "@/components/upload-section";
 import ResultsSection from "@/components/results-section";
+import DatasetUploadSection from "@/components/dataset-upload-section";
 import Footer from "@/components/footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Database, Target, Brain } from "lucide-react";
@@ -9,6 +10,7 @@ import { Database, Target, Brain } from "lucide-react";
 export default function Home() {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showDatasetUpload, setShowDatasetUpload] = useState(false);
 
   const handleAnalysisComplete = (result: any) => {
     setAnalysisResult(result);
@@ -38,13 +40,29 @@ export default function Home() {
           />
         )}
 
+        {/* Dataset Upload Section */}
+        {showDatasetUpload && (
+          <DatasetUploadSection 
+            onClose={() => setShowDatasetUpload(false)}
+          />
+        )}
+
         {/* Dataset Info Section */}
         <div className="mt-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6 border border-gray-200">
-          <div className="flex items-center mb-4">
-            <div className="bg-gray-200 p-2 rounded-lg mr-3">
-              <Database className="text-gray-600" size={20} />
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center">
+              <div className="bg-gray-200 p-2 rounded-lg mr-3">
+                <Database className="text-gray-600" size={20} />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">About Our AI Model</h3>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">About Our AI Model</h3>
+            <button
+              onClick={() => setShowDatasetUpload(true)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+              data-testid="button-upload-dataset"
+            >
+              Upload Training Dataset
+            </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">

@@ -246,6 +246,54 @@ def predict_hiring_decision(resume_content: str, job_title: str, job_description
         'certifications': ', '.join(certifications) if certifications else 'None specified'
     }
 
+def predict_with_trained_model(resume_content: str, job_title: str, job_description: str) -> Dict[str, Any]:
+    """Use trained ML model for prediction if available."""
+    try:
+        model_dir = 'server/ml/models'
+        
+        # Load trained model and vectorizer
+        with open(f'{model_dir}/model.pkl', 'rb') as f:
+            model = pickle.load(f)
+        
+        with open(f'{model_dir}/vectorizer.pkl', 'rb') as f:
+            vectorizer = pickle.load(f)
+        
+        # Vectorize the resume content
+        resume_vector = vectorizer.transform([resume_content])
+        
+        # Make prediction
+        prediction_prob = model.predict_proba(resume_vector)[0]
+        prediction = model.predict(resume_vector)[0]
+        
+        # Get confidence (probability of predicted class)
+        confidence = prediction_prob[prediction] * 100
+        
+        # Determine prediction label
+        prediction_label = "selected" if prediction == 1 else "rejected"
+        
+        # Still use rule-based analysis for skills and recommendations
+        rule_based_result = predict_hiring_decision(resume_content, job_title, job_description)
+        
+        # Combine results
+        return {
+            'prediction': prediction_label,
+            'confidence': round(confidence, 1),
+            'overallRating': round(confidence / 10, 1),  # Convert to 1-10 scale
+            'skillsAnalysis': rule_based_result['skillsAnalysis'],
+            'recommendations': rule_based_result['recommendations'],
+            'experienceLevel': rule_based_result['experienceLevel'],
+            'education': rule_based_result['education'],
+            'certifications': rule_based_result['certifications'],
+            'model_type': 'trained'
+        }
+        
+    except Exception as e:
+        print(f"Error using trained model: {e}", file=sys.stderr)
+        # Fall back to rule-based approach
+        result = predict_hiring_decision(resume_content, job_title, job_description)
+        result['model_type'] = 'rule_based_fallback'
+        return result
+
 def main():
     try:
         # Read input from stdin
@@ -255,9 +303,14 @@ def main():
         resume_content = data['resume_content']
         job_title = data['job_title']
         job_description = data['job_description']
+        use_trained_model = data.get('use_trained_model', False)
         
         # Perform analysis
-        result = predict_hiring_decision(resume_content, job_title, job_description)
+        if use_trained_model:
+            result = predict_with_trained_model(resume_content, job_title, job_description)
+        else:
+            result = predict_hiring_decision(resume_content, job_title, job_description)
+            result['model_type'] = 'rule_based'
         
         # Output result as JSON
         print(json.dumps(result))

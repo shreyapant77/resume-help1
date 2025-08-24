@@ -258,6 +258,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 async function analyzeResumeWithML(resumeContent: string, jobTitle: string, jobDescription: string): Promise<any> {
   return new Promise((resolve, reject) => {
+    // Check if trained models exist
+    const modelPath = path.join(process.cwd(), "server", "ml", "models", "model.pkl");
+    const useTrainedModel = fs.existsSync(modelPath);
+    
     const pythonScript = path.join(process.cwd(), "server", "ml", "predictor.py");
     
     const python = spawn('python3', [pythonScript], {
@@ -267,7 +271,8 @@ async function analyzeResumeWithML(resumeContent: string, jobTitle: string, jobD
     const inputData = JSON.stringify({
       resume_content: resumeContent,
       job_title: jobTitle,
-      job_description: jobDescription
+      job_description: jobDescription,
+      use_trained_model: useTrainedModel
     });
 
     python.stdin.write(inputData);
